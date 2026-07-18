@@ -12,6 +12,8 @@ const Dashboard = () => {
   const [projectName, setProjectName] = useState('');
   const [createLoading, setCreateLoading] = useState(false);
   const [error, setError] = useState('');
+  const [editingProject, setEditingProject] = useState(null);
+  const [newProjectName, setNewProjectName] = useState('');
 
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -94,6 +96,46 @@ const Dashboard = () => {
   };
 
   const handleDeleteProject = async (projectId) => {
+  const handleRenameProject = async (projectId) => {
+  if (!newProjectName.trim()) {
+    alert('Project name cannot be empty');
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `http://localhost:5000/api/projects/${projectId}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${user?.token}`,
+        },
+        body: JSON.stringify({
+          projectName: newProjectName,
+        }),
+      }
+    );
+
+    if (response.ok) {
+      setProjects(
+        projects.map((project) =>
+          project._id === projectId
+            ? { ...project, projectName: newProjectName }
+            : project
+        )
+      );
+
+      setEditingProject(null);
+      setNewProjectName('');
+    } else {
+      alert('Failed to rename project');
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Error renaming project');
+  }
+};
     if (!window.confirm('Are you sure you want to delete this project?')) {
       return;
     }
@@ -159,17 +201,18 @@ const Dashboard = () => {
                 <div key={project._id} className="project-card">
                   <div className="project-card-header">
                     <h3 className="project-name">{project.projectName}</h3>
+    
                     <span className="project-date">
                       Created: {new Date(project.createdAt).toLocaleDateString()}
                     </span>
                   </div>
                   <div className="project-card-actions">
-                    <button
-                      onClick={() => navigate(`/editor/${project._id}`)}
-                      className="project-action-btn"
-                    >
-                      <Edit3 size={14} /> Edit
-                    </button>
+                <button
+  onClick={() => navigate(`/editor/${project._id}`)}
+  className="project-action-btn"
+>
+  <Edit3 size={14} /> Edit
+</button>
                     <button
                       onClick={() => navigate(`/preview/${project._id}`)}
                       className="project-action-btn"

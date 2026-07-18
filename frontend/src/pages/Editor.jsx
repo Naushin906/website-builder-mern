@@ -269,31 +269,51 @@ const Editor = () => {
         </aside>
 
         {/* Center Canvas */}
-        <main className="editor-canvas-container">
-          {publishSuccess && (
-            <div style={{
-              position: 'absolute',
-              top: '20px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              backgroundColor: 'rgba(16, 185, 129, 0.95)',
-              color: 'white',
-              padding: '12px 24px',
-              borderRadius: '8px',
-              fontSize: '14px',
-              fontWeight: '600',
-              zIndex: 1000,
-              boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-              cursor: 'pointer'
-            }} onClick={() => window.open(`/preview/${projectId}`, '_blank')}>
-              {publishSuccess}
-            </div>
-          )}
-          <div id="gjs"></div>
-        </main>
-      </div>
+<main className="editor-canvas-container">
+
+  {publishSuccess && (
+    <div
+      style={{
+        position: 'absolute',
+        top: '20px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        backgroundColor: 'rgba(16,185,129,0.95)',
+        color: '#fff',
+        padding: '18px 24px',
+        borderRadius: '10px',
+        textAlign: 'center',
+        zIndex: 1000,
+        boxShadow: '0 8px 20px rgba(0,0,0,0.3)'
+      }}
+    >
+      <h3 style={{ margin: 0 }}>🎉 Website Published!</h3>
+
+      <p style={{ margin: '10px 0' }}>
+        Your website has been published successfully.
+      </p>
+
+      <a
+        href={`/preview/${projectId}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          color: '#fff',
+          fontWeight: 'bold',
+          textDecoration: 'underline'
+        }}
+      >
+        Open Website
+      </a>
+    </div>
+  )}
+
+  <div id="gjs"></div>
+
+</main>
+</div>
     </div>
   );
 };
 
-export default Editor;
+export default Editor; 
