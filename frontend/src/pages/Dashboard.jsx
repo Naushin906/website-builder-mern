@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { templates } from '../data/templates';
-import { Layout, LogOut, Plus, Trash2, Edit3, Eye, Folder, Loader2 } from 'lucide-react';
+import { Layout, LogOut, Plus, Trash2, Edit3, Eye, Folder, Loader2, Search } from 'lucide-react';
 
 const Dashboard = () => {
   const [projects, setProjects] = useState([]);
@@ -14,6 +14,7 @@ const Dashboard = () => {
   const [error, setError] = useState('');
   const [editingProject, setEditingProject] = useState(null);
   const [newProjectName, setNewProjectName] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
 
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -95,59 +96,63 @@ const Dashboard = () => {
     }
   };
 
-  const handleDeleteProject = async (projectId) => {
   const handleRenameProject = async (projectId) => {
-  if (!newProjectName.trim()) {
-    alert('Project name cannot be empty');
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `http://localhost:5000/api/projects/${projectId}`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${user?.token}`,
-        },
-        body: JSON.stringify({
-          projectName: newProjectName,
-        }),
-      }
-    );
-
-    if (response.ok) {
-      setProjects(
-        projects.map((project) =>
-          project._id === projectId
-            ? { ...project, projectName: newProjectName }
-            : project
-        )
-      );
-
-      setEditingProject(null);
-      setNewProjectName('');
-    } else {
-      alert('Failed to rename project');
+    if (!newProjectName.trim()) {
+      alert('Project name cannot be empty');
+      return;
     }
-  } catch (err) {
-    console.error(err);
-    alert('Error renaming project');
-  }
-};
+  
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/projects/${projectId}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${user?.token}`,
+          },
+          body: JSON.stringify({
+            projectName: newProjectName,
+          }),
+        }
+      );
+  
+      if (response.ok) {
+        setProjects(
+          projects.map((project) =>
+            project._id === projectId
+              ? { ...project, projectName: newProjectName }
+              : project
+          )
+        );
+  
+        setEditingProject(null);
+        setNewProjectName('');
+      } else {
+        alert('Failed to rename project');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error renaming project');
+    }
+  };
+  
+  const handleDeleteProject = async (projectId) => {
     if (!window.confirm('Are you sure you want to delete this project?')) {
       return;
     }
-
+  
     try {
-      const response = await fetch(`http://localhost:5000/api/projects/${projectId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${user?.token}`,
-        },
-      });
-
+      const response = await fetch(
+        `http://localhost:5000/api/projects/${projectId}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${user?.token}`,
+          },
+        }
+      );
+  
       if (response.ok) {
         setProjects(projects.filter((p) => p._id !== projectId));
       } else {
@@ -158,6 +163,9 @@ const Dashboard = () => {
       alert('Error deleting project');
     }
   };
+  const filteredProjects = projects.filter((project) =>
+    project.projectName.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="dashboard-container">
@@ -168,22 +176,78 @@ const Dashboard = () => {
           <span>WeBuilder</span>
         </div>
         <div className="nav-user">
-          <span className="nav-user-name">Welcome, {user?.name}</span>
-          <button onClick={logout} className="logout-btn">
-            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <LogOut size={16} /> Log Out
-            </span>
-          </button>
-        </div>
+  <span className="nav-user-name">Welcome, {user?.name}</span>
+
+  <button
+  onClick={() => {
+    setSelectedTemplate(templates[0]);
+    setModalOpen(true);
+  }}
+  className="btn-new-project"
+>
+  <Plus size={16} />
+  New Project
+</button>
+
+  <button onClick={logout} className="logout-btn">
+    <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <LogOut size={16} /> Log Out
+    </span>
+  </button>
+</div>
       </header>
 
       {/* Main Content */}
       <main className="dashboard-content">
+      {/* Welcome Section */}
+<section className="welcome-section">
+  <h1>
+    {projects.length === 0
+      ? `Welcome to WeBuilder, ${user?.name}! 👋`
+      : `Welcome back, ${user?.name}! 👋`}
+  </h1>
+
+  <p>
+    {projects.length === 0
+      ? "Create your first website in minutes."
+      : "Continue building your amazing websites."}
+  </p>
+</section>
+{/* Statistics Cards */}
+<section className="stats-section">
+  <div className="stat-card">
+    <h2>{projects.length}</h2>
+    <p>Total Projects</p>
+  </div>
+
+  <div className="stat-card">
+    <h2>{templates.length}</h2>
+    <p>Templates</p>
+  </div>
+
+  <div className="stat-card">
+    <h2>0</h2>
+    <p>Published</p>
+  </div>
+</section>
         {/* Projects Section */}
         <section className="dashboard-section">
-          <h2 className="section-title">
-            <Folder size={20} /> My Projects
-          </h2>
+        <div className="projects-header">
+  <h2 className="section-title">
+    <Folder size={20} /> My Projects
+  </h2>
+
+  <div className="search-box">
+    <Search size={18} />
+
+    <input
+      type="text"
+      placeholder="Search projects..."
+      value={searchTerm}
+      onChange={(e) => setSearchTerm(e.target.value)}
+    />
+  </div>
+</div>
 
           {loading ? (
             <div style={{ display: 'flex', justifyContent: 'center', padding: '40px' }}>
@@ -197,16 +261,26 @@ const Dashboard = () => {
             </div>
           ) : (
             <div className="projects-grid">
-              {projects.map((project) => (
-                <div key={project._id} className="project-card">
-                  <div className="project-card-header">
-                    <h3 className="project-name">{project.projectName}</h3>
-    
-                    <span className="project-date">
-                      Created: {new Date(project.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                  <div className="project-card-actions">
+              {filteredProjects.map((project) => (
+  <div key={project._id} className="project-card">
+
+    <div className="project-thumbnail">
+      <img
+        src={`https://placehold.co/600x350/e0e7ff/4f46e5?text=${encodeURIComponent(project.projectName)}`}
+        alt={project.projectName}
+      />
+    </div>
+
+    <div className="project-card-header">
+      <h3 className="project-name">{project.projectName}</h3>
+
+      <span className="project-date">
+        Created: {new Date(project.createdAt).toLocaleDateString()}
+      </span>
+    </div>
+
+    <div className="project-card-actions">
+                
                 <button
   onClick={() => navigate(`/editor/${project._id}`)}
   className="project-action-btn"
@@ -269,42 +343,47 @@ const Dashboard = () => {
       {modalOpen && (
         <div className="modal-overlay">
           <div className="modal-content">
-            <h3 className="modal-title">Create New Website</h3>
-            <form onSubmit={handleCreateProject}>
-              {error && (
-                <div className="auth-error" style={{ marginBottom: '16px' }}>
-                  <span>{error}</span>
-                </div>
-              )}
-              <div className="form-group">
-                <label className="form-label">Project Name</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder="E.g. My Agency Page"
-                  value={projectName}
-                  onChange={(e) => setProjectName(e.target.value)}
-                  autoFocus
-                  required
-                />
-              </div>
-              <div className="modal-actions">
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  className="btn-modal cancel"
-                  disabled={createLoading}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="btn-modal confirm"
-                  disabled={createLoading}
-                >
-                  {createLoading ? 'Creating...' : 'Create Project'}
-                </button>
-              </div>
+           <h3 className="modal-title">
+  {step === 1 ? "Choose a Template" : "Create New Website"}
+</h3>
+<form onSubmit={handleCreateProject}>
+{error && (
+  <div className="auth-error" style={{ marginBottom: '16px' }}>
+    <span>{error}</span>
+  </div>
+)}
+
+<div className="form-group">
+  <label className="form-label">Project Name</label>
+  <input
+    type="text"
+    className="form-input"
+    placeholder="E.g. My Agency Page"
+    value={projectName}
+    onChange={(e) => setProjectName(e.target.value)}
+    autoFocus
+    required
+  />
+</div>
+
+<div className="modal-actions">
+  <button
+    type="button"
+    onClick={handleCloseModal}
+    className="btn-modal cancel"
+    disabled={createLoading}
+  >
+    Cancel
+  </button>
+
+  <button
+    type="submit"
+    className="btn-modal confirm"
+    disabled={createLoading}
+  >
+    {createLoading ? "Creating..." : "Create Project"}
+  </button>
+</div>
             </form>
           </div>
         </div>
