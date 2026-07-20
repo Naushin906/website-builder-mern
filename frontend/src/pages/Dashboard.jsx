@@ -281,11 +281,14 @@ const Dashboard = () => {
 
     <div className="project-card-actions">
                 
-                <button
-  onClick={() => navigate(`/editor/${project._id}`)}
+    <button
+  onClick={() => {
+    setEditingProject(project);
+    setNewProjectName(project.projectName);
+  }}
   className="project-action-btn"
 >
-  <Edit3 size={14} /> Edit
+  <Edit3 size={14} /> Rename
 </button>
                     <button
                       onClick={() => navigate(`/preview/${project._id}`)}
@@ -343,8 +346,8 @@ const Dashboard = () => {
       {modalOpen && (
         <div className="modal-overlay">
           <div className="modal-content">
-           <h3 className="modal-title">
-  {step === 1 ? "Choose a Template" : "Create New Website"}
+          <h3 className="modal-title">
+  Create New Website
 </h3>
 <form onSubmit={handleCreateProject}>
 {error && (
@@ -388,6 +391,45 @@ const Dashboard = () => {
           </div>
         </div>
       )}
+      {editingProject && (
+  <div className="modal-overlay">
+    <div className="modal-content">
+      <h3 className="modal-title">Rename Project</h3>
+
+      <div className="form-group">
+        <label className="form-label">Project Name</label>
+
+        <input
+          type="text"
+          className="form-input"
+          value={newProjectName}
+          onChange={(e) => setNewProjectName(e.target.value)}
+        />
+      </div>
+
+      <div className="modal-actions">
+        <button
+          type="button"
+          className="btn-modal cancel"
+          onClick={() => {
+            setEditingProject(null);
+            setNewProjectName("");
+          }}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className="btn-modal confirm"
+          onClick={() => handleRenameProject(editingProject._id)}
+        >
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 };

@@ -898,3 +898,17 @@ a {
   background: #4f46e5;
   transform: translateY(-2px);
 }
+.rename-input {
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border: 1px solid #6366f1;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.rename-input:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
