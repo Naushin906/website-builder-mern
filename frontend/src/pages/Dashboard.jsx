@@ -5,17 +5,17 @@ import { templates } from '../data/templates';
 import { Layout, LogOut, Plus, Trash2, Edit3, Eye, Folder, Loader2, Search } from 'lucide-react';
 
 const Dashboard = () => {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState(null);
-  const [projectName, setProjectName] = useState('');
-  const [createLoading, setCreateLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [editingProject, setEditingProject] = useState(null);
-  const [newProjectName, setNewProjectName] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
-
+const [projects, setProjects] = useState([]);
+const [loading, setLoading] = useState(true);
+const [modalOpen, setModalOpen] = useState(false);
+const [selectedTemplate, setSelectedTemplate] = useState(null);
+const [step, setStep] = useState(1);
+const [projectName, setProjectName] = useState('');
+const [createLoading, setCreateLoading] = useState(false);
+const [error, setError] = useState('');
+const [editingProject, setEditingProject] = useState(null);
+const [newProjectName, setNewProjectName] = useState('');
+const [searchTerm, setSearchTerm] = useState('');
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -42,17 +42,18 @@ const Dashboard = () => {
     }
   };
 
-  const handleOpenModal = (template) => {
-    setSelectedTemplate(template);
-    setProjectName(`My ${template.name}`);
+  const handleOpenModal = () => {
+    setStep(1);
+    setSelectedTemplate(null);
+    setProjectName("");
     setModalOpen(true);
   };
-
   const handleCloseModal = () => {
     setModalOpen(false);
+    setStep(1);
     setSelectedTemplate(null);
-    setProjectName('');
-    setError('');
+    setProjectName("");
+    setError("");
   };
 
   const handleCreateProject = async (e) => {
@@ -323,14 +324,14 @@ const Dashboard = () => {
                     alt={template.name}
                     className="template-thumbnail"
                   />
-                  <div className="template-overlay">
-                    <button
-                      onClick={() => handleOpenModal(template)}
-                      className="use-template-btn"
-                    >
-                      Use Template
-                    </button>
-                  </div>
+                 <div className="template-overlay">
+  <button
+    onClick={handleOpenModal}
+    className="use-template-btn"
+  >
+    Use Template
+  </button>
+</div>
                 </div>
                 <div className="template-info">
                   <h3 className="template-name">{template.name}</h3>
@@ -346,48 +347,84 @@ const Dashboard = () => {
       {modalOpen && (
         <div className="modal-overlay">
           <div className="modal-content">
-          <h3 className="modal-title">
-  Create New Website
-</h3>
-<form onSubmit={handleCreateProject}>
-{error && (
-  <div className="auth-error" style={{ marginBottom: '16px' }}>
-    <span>{error}</span>
-  </div>
+          {step === 1 ? (
+  <>
+    <h3 className="modal-title">Choose a Template</h3>
+
+    <div className="templates-grid">
+      {templates.map((template) => (
+        <div key={template.id} className="template-card">
+          <img
+            src={template.thumbnail}
+            alt={template.name}
+            className="template-thumbnail"
+          />
+
+          <h4>{template.name}</h4>
+
+          <p>{template.description}</p>
+
+          <button
+            type="button"
+            className="btn-modal confirm"
+            onClick={() => {
+              setSelectedTemplate(template);
+              setProjectName(`My ${template.name}`);
+              setStep(2);
+            }}
+          >
+            Use Template
+          </button>
+        </div>
+      ))}
+    </div>
+  </>
+) : (
+  <>
+    <h3 className="modal-title">Create New Website</h3>
+
+    <form onSubmit={handleCreateProject}>
+      {error && (
+        <div className="auth-error" style={{ marginBottom: "16px" }}>
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="form-group">
+        <label className="form-label">Project Name</label>
+
+        <input
+          type="text"
+          className="form-input"
+          placeholder="E.g. My Agency Page"
+          value={projectName}
+          onChange={(e) => setProjectName(e.target.value)}
+          autoFocus
+          required
+        />
+      </div>
+
+      <div className="modal-actions">
+        <button
+          type="button"
+          className="btn-modal cancel"
+          onClick={() => setStep(1)}
+        >
+          Back
+        </button>
+
+        <button
+          type="submit"
+          className="btn-modal confirm"
+          disabled={createLoading}
+        >
+          {createLoading ? "Creating..." : "Create Project"}
+        </button>
+      </div>
+    </form>
+  </>
 )}
-
-<div className="form-group">
-  <label className="form-label">Project Name</label>
-  <input
-    type="text"
-    className="form-input"
-    placeholder="E.g. My Agency Page"
-    value={projectName}
-    onChange={(e) => setProjectName(e.target.value)}
-    autoFocus
-    required
-  />
-</div>
-
-<div className="modal-actions">
-  <button
-    type="button"
-    onClick={handleCloseModal}
-    className="btn-modal cancel"
-    disabled={createLoading}
-  >
-    Cancel
-  </button>
-
-  <button
-    type="submit"
-    className="btn-modal confirm"
-    disabled={createLoading}
-  >
-    {createLoading ? "Creating..." : "Create Project"}
-  </button>
-</div>
-            </form>
+            
           </div>
         </div>
       )}
