@@ -9,6 +9,7 @@ const [projects, setProjects] = useState([]);
 const [loading, setLoading] = useState(true);
 const [modalOpen, setModalOpen] = useState(false);
 const [selectedTemplate, setSelectedTemplate] = useState(null);
+const [openedFromTemplateCard, setOpenedFromTemplateCard] = useState(false);
 const [step, setStep] = useState(1);
 const [projectName, setProjectName] = useState('');
 const [createLoading, setCreateLoading] = useState(false);
@@ -42,10 +43,19 @@ const [searchTerm, setSearchTerm] = useState('');
     }
   };
 
-  const handleOpenModal = () => {
-    setStep(1);
-    setSelectedTemplate(null);
-    setProjectName("");
+  const handleOpenModal = (template = null) => {
+    if (template) {
+      setSelectedTemplate(template);
+      setProjectName(`My ${template.name}`);
+      setOpenedFromTemplateCard(true);
+      setStep(2); // Skip template selection
+    } else {
+      setSelectedTemplate(null);
+      setProjectName("");
+      setOpenedFromTemplateCard(false);
+      setStep(1); // Show template selection
+    }
+  
     setModalOpen(true);
   };
   const handleCloseModal = () => {
@@ -53,7 +63,8 @@ const [searchTerm, setSearchTerm] = useState('');
     setStep(1);
     setSelectedTemplate(null);
     setProjectName("");
-    setError("");
+    setError("")
+    setOpenedFromTemplateCard(false);;
   };
 
   const handleCreateProject = async (e) => {
@@ -257,8 +268,23 @@ const [searchTerm, setSearchTerm] = useState('');
           ) : projects.length === 0 ? (
             <div className="empty-state">
               <div className="empty-state-icon">📂</div>
-              <h3>No projects created yet</h3>
-              <p style={{ marginTop: '8px' }}>Choose a template below to build your first website.</p>
+              <h3>Welcome to WeBuilder! 🚀</h3>
+
+<p style={{ marginTop: "10px", color: "#94a3b8" }}>
+  Start building your first professional website using one of our beautiful templates.
+</p>
+
+<button
+  onClick={() => {
+    console.log("Create First Website clicked");
+    console.log("Before opening, step =", step);
+    handleOpenModal();
+  }}
+  className="btn btn-primary"
+  style={{ marginTop: "20px" }}
+>
+  + Create Your First Website
+</button>
             </div>
           ) : (
             <div className="projects-grid">
@@ -312,35 +338,31 @@ const [searchTerm, setSearchTerm] = useState('');
 
         {/* Templates Section */}
         <section className="dashboard-section">
-          <h2 className="section-title">
-            <Layout size={20} /> Choose a Template to Start
-          </h2>
-          <div className="templates-grid">
-            {templates.map((template) => (
-              <div key={template.id} className="template-card">
-                <div className="template-thumbnail-wrapper">
-                  <img
-                    src={template.thumbnail}
-                    alt={template.name}
-                    className="template-thumbnail"
-                  />
-                 <div className="template-overlay">
-  <button
-    onClick={handleOpenModal}
-    className="use-template-btn"
-  >
-    Use Template
-  </button>
-</div>
-                </div>
-                <div className="template-info">
-                  <h3 className="template-name">{template.name}</h3>
-                  <p className="template-desc">{template.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+  <h2 className="section-title">
+    <Layout size={20} /> Choose a Template to Start
+  </h2>
+
+  <div className="templates-grid">
+    {templates.map((template) => (
+      <div key={template.id} className="template-card">
+        <div className="template-thumbnail-wrapper">
+          <img
+            src={template.thumbnail}
+            alt={template.name}
+            className="template-thumbnail"
+          />
+        </div>
+
+        <div className="template-info">
+          <h3 className="template-name">{template.name}</h3>
+          <p className="template-desc">{template.description}</p>
+
+         
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
       </main>
 
       {/* Creation Modal */}
@@ -378,6 +400,16 @@ const [searchTerm, setSearchTerm] = useState('');
         </div>
       ))}
     </div>
+
+    <div className="modal-actions">
+      <button
+        type="button"
+        className="btn-modal cancel"
+        onClick={handleCloseModal}
+      >
+        Cancel
+      </button>
+    </div>
   </>
 ) : (
   <>
@@ -405,14 +437,13 @@ const [searchTerm, setSearchTerm] = useState('');
       </div>
 
       <div className="modal-actions">
-        <button
-          type="button"
-          className="btn-modal cancel"
-          onClick={() => setStep(1)}
-        >
-          Back
-        </button>
-
+      <button
+  type="button"
+  className="btn-modal cancel"
+  onClick={handleCloseModal}
+>
+  Back
+</button>
         <button
           type="submit"
           className="btn-modal confirm"
