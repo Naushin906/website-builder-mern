@@ -91,6 +91,32 @@ const updateProject = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
+// @desc    Publish project
+// @route   PUT /api/projects/:id/publish
+// @access  Private
+const publishProject = async (req, res) => {
+  try {
+    const project = await Project.findById(req.params.id);
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    // Check ownership
+    if (project.userId.toString() !== req.user._id.toString()) {
+      return res.status(401).json({ message: "User not authorized" });
+    }
+    console.log("Publishing project:", project.projectName);
+    project.published = true;
+
+    const updatedProject = await project.save();
+
+    res.json(updatedProject);
+  } catch (error) {
+    console.error("Error publishing project:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
 
 // @desc    Delete project
 // @route   DELETE /api/projects/:id
@@ -121,5 +147,6 @@ module.exports = {
   getProjects,
   getProjectById,
   updateProject,
+  publishProject,
   deleteProject,
 };

@@ -32,6 +32,7 @@ const {
   getProjects,
   getProjectById,
   updateProject,
+  publishProject,
   deleteProject,
 } = require('./controllers/projectController');
 const { protect } = require('./middleware/authMiddleware');
@@ -50,6 +51,10 @@ app.post('/api/projects', protect, createProject);
 app.get('/api/projects', protect, getProjects);
 app.get('/api/projects/:id', protect, getProjectById);
 app.put('/api/projects/:id', protect, updateProject);
+
+// Publish Project
+app.put('/api/projects/:id/publish', protect, publishProject);
+
 app.delete('/api/projects/:id', protect, deleteProject);
 
 // Error Handling Middleware
