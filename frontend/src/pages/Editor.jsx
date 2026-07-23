@@ -203,15 +203,29 @@ const Editor = () => {
 
   const handlePublish = async () => {
     const isSaved = await handleSave(false);
-    if (isSaved) {
+  
+    if (!isSaved) return;
+  
+    try {
+      await fetch(`http://localhost:5000/api/projects/${projectId}/publish`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${user.token}`,
+        },
+      });
+  
       const publishUrl = `${window.location.origin}/preview/${projectId}`;
+  
       setPublishSuccess(`Your site is live! URL: ${publishUrl}`);
+  
       setTimeout(() => {
-        setPublishSuccess('');
+        setPublishSuccess("");
       }, 5000);
+  
+    } catch (error) {
+      console.error("Publish failed:", error);
     }
   };
-
   if (loading) {
     return (
       <div style={{

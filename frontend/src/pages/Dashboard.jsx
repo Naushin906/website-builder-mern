@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { templates } from '../data/templates';
-import { Layout, LogOut, Plus, Trash2, Edit3, Eye, Folder, Loader2, Search } from 'lucide-react';
+import { Layout, LogOut, Plus, Trash2, Edit3, Eye, Folder, Loader2, Search, Rocket, Globe } from 'lucide-react';
 
 const Dashboard = () => {
 const [projects, setProjects] = useState([]);
@@ -175,6 +175,25 @@ const [searchTerm, setSearchTerm] = useState('');
       alert('Error deleting project');
     }
   };
+  const handlePublishProject = async (projectId) => {
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/projects/${projectId}/publish`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${user.token}`,
+          },
+        }
+      );
+  
+      if (response.ok) {
+        fetchProjects(); // Refresh dashboard
+      }
+    } catch (error) {
+      console.error("Error publishing project:", error);
+    }
+  };
   const filteredProjects = projects.filter((project) =>
     project.projectName.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -238,9 +257,9 @@ const [searchTerm, setSearchTerm] = useState('');
   </div>
 
   <div className="stat-card">
-    <h2>0</h2>
-    <p>Published</p>
-  </div>
+  <h2>{projects.filter(project => project.published).length}</h2>
+  <p>Published</p>
+</div>
 </section>
         {/* Projects Section */}
         <section className="dashboard-section">
@@ -299,12 +318,16 @@ const [searchTerm, setSearchTerm] = useState('');
     </div>
 
     <div className="project-card-header">
-      <h3 className="project-name">{project.projectName}</h3>
+  <h3 className="project-name">{project.projectName}</h3>
 
-      <span className="project-date">
-        Created: {new Date(project.createdAt).toLocaleDateString()}
-      </span>
-    </div>
+  <span className={project.published ? "published-badge" : "draft-badge"}>
+    {project.published ? "🟢 Published" : "🟡 Draft"}
+  </span>
+
+  <span className="project-date">
+    Created: {new Date(project.createdAt).toLocaleDateString()}
+  </span>
+</div>
 
     <div className="project-card-actions">
                 
@@ -317,18 +340,35 @@ const [searchTerm, setSearchTerm] = useState('');
 >
   <Edit3 size={14} /> Rename
 </button>
-                    <button
-                      onClick={() => navigate(`/preview/${project._id}`)}
-                      className="project-action-btn"
-                    >
-                      <Eye size={14} /> Preview
-                    </button>
-                    <button
-                      onClick={() => handleDeleteProject(project._id)}
-                      className="project-action-btn delete"
-                    >
-                      <Trash2 size={14} /> Delete
-                    </button>
+<button
+  onClick={() => navigate(`/preview/${project._id}`)}
+  className="project-action-btn"
+>
+  <Eye size={14} /> Preview
+</button>
+
+{project.published ? (
+  <button
+    onClick={() => window.open(`/preview/${project._id}`, "_blank")}
+    className="project-action-btn"
+  >
+    <Globe size={14} /> View Site
+  </button>
+) : (
+  <button
+    onClick={() => handlePublishProject(project._id)}
+    className="project-action-btn"
+  >
+    <Rocket size={14} /> Publish
+  </button>
+)}
+
+<button
+  onClick={() => handleDeleteProject(project._id)}
+  className="project-action-btn delete"
+>
+  <Trash2 size={14} /> Delete
+</button>
                   </div>
                 </div>
               ))}
